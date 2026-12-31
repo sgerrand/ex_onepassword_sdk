@@ -42,6 +42,7 @@ defmodule OnePassword.StubCore do
       "op://v/i/ok" -> {:ok, ~s("hunter2")}
       "op://v/i/limited" -> {:error, ~s({"name":"RateLimitExceeded","message":"slow down"})}
       "op://v/i/new" -> {:error, ~s({"name":"BrandNew","message":"hm"})}
+      "op://v/i/offline" -> {:error, ~s({"name":"ConnectionFailed","message":"no route"})}
       "op://v/i/trap" -> {:error, "wasm trap"}
       "op://v/i/garbled" -> {:ok, "hunter2"}
     end

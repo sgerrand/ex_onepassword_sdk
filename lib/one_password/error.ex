@@ -3,7 +3,8 @@ defmodule OnePassword.Error do
   An error from 1Password.
 
     * `:type` - an atom you can match on, such as `:rate_limit_exceeded`.
-      Errors this library does not know have the type `:other`.
+      Errors this library does not know have the type `:other`. If 1Password
+      could not be reached, the type is `:connection_failed`.
     * `:name` - the name 1Password gave the error, or `nil`.
     * `:message` - text for humans.
   """
@@ -14,6 +15,7 @@ defmodule OnePassword.Error do
 
   @core_types %{
     "AuthExpired" => :auth_expired,
+    "ConnectionFailed" => :connection_failed,
     "DesktopSessionExpired" => :desktop_session_expired,
     "InvalidConfiguration" => :invalid_configuration,
     "ParsingSecretReference" => :invalid_reference,

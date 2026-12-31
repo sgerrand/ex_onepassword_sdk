@@ -44,6 +44,9 @@ defmodule OnePassword.ClientTest do
     assert {:error, %Error{type: :other, name: "BrandNew"}} =
              Secrets.resolve(client, "op://v/i/new")
 
+    assert {:error, %Error{type: :connection_failed, message: "no route"}} =
+             Secrets.resolve(client, "op://v/i/offline")
+
     assert {:error, %Error{type: :internal, message: "wasm trap"}} =
              Secrets.resolve(client, "op://v/i/trap")
 

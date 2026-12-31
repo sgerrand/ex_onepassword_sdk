@@ -75,6 +75,9 @@ fn send(
         )));
     }
 
+    let host = host.to_string();
+    let failed = |error: ureq::Error| connection_error(&host, &error);
+
     let response = match body {
         Some(bytes) => {
             let request = agent.configure_request(builder.body(bytes)?);
@@ -84,15 +87,23 @@ fn send(
             let request = agent.configure_request(builder.body(())?);
             agent.run(request.timeout_global(timeout).build())
         }
-    }?;
+    }
+    .map_err(failed)?;
 
     let status = response.status().as_u16();
     let bytes = response
         .into_body()
         .into_with_config()
         .limit(MAX_RESPONSE_BYTES)
-        .read_to_vec()?;
+        .read_to_vec()
+        .map_err(failed)?;
     Ok((status, bytes))
+}
+
+/// Uses the same JSON form as errors from the core, so Elixir can give it a type.
+fn connection_error(host: &str, error: &ureq::Error) -> Error {
+    let message = format!("could not get a response from {host}: {error}");
+    Error::msg(serde_json::json!({ "name": "ConnectionFailed", "message": message }).to_string())
 }
 
 /// Takes the place of `http_request` in Extism.
@@ -309,6 +320,22 @@ mod tests {
             assert_eq!(status, expected);
         }
         assert!(target_log.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn says_why_a_connection_failed() {
+        // Bind to get a free port, then close it again.
+        let address = TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap();
+        let request = HttpRequest::new(format!("http://{address}/"));
+        let error = send(&build_agent(false), any_host, &request, None, SECOND).unwrap_err();
+        let error: serde_json::Value = serde_json::from_str(&error.to_string()).unwrap();
+        assert_eq!(error["name"], "ConnectionFailed");
+        let message = error["message"].as_str().unwrap();
+        assert!(message.contains("127.0.0.1"), "{message}");
+        assert!(message.contains("refused"), "{message}");
     }
 
     #[test]

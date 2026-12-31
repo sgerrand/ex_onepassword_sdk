@@ -153,9 +153,14 @@ fn call(core: ResourceArc<Core>, function: String, input: String) -> Result<Stri
         .0
         .lock()
         .map_err(|_| "the 1Password core crashed in an earlier call".to_string())?;
+    run(&mut plugin, &function, &input)
+}
+
+fn run(plugin: &mut Plugin, function: &str, input: &str) -> Result<String, String> {
     plugin
-        .call::<&str, String>(&function, &input)
-        .map_err(|e| e.to_string())
+        .call::<&str, String>(function, input)
+        // The outer error can be a WASM backtrace. The first cause says what went wrong.
+        .map_err(|e| e.root_cause().to_string())
 }
 
 rustler::init!("Elixir.OnePassword.Core.Native");
@@ -176,14 +181,11 @@ mod tests {
     fn guests_use_our_http_function() {
         let compiled = compile(GUEST.as_bytes()).unwrap();
         let mut plugin = Plugin::new_from_compiled(&compiled).unwrap();
-        let error = plugin
-            .call::<&str, String>("run", r#"{"url":"https://example.com/"}"#)
-            .unwrap_err();
-        let message = format!("{error:?}");
-        // This text comes from src/http.rs. Extism words it differently.
-        assert!(
-            message.contains("HTTP requests to example.com are not allowed"),
-            "{message}"
-        );
+        // Twice, as one failed call must not break the next.
+        for _ in 0..2 {
+            let error = run(&mut plugin, "run", r#"{"url":"https://example.com/"}"#).unwrap_err();
+            // This text comes from src/http.rs. Extism words it differently.
+            assert_eq!(error, "HTTP requests to example.com are not allowed");
+        }
     }
 }
