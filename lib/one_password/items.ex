@@ -128,7 +128,7 @@ defmodule OnePassword.Items do
 
   defp create_params(vault_id, attrs) do
     attrs =
-      Keyword.validate!(attrs, [
+      Codec.validate_attrs!(attrs, [
         :category,
         :title,
         :notes,

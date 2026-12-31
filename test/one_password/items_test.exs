@@ -81,7 +81,9 @@ defmodule OnePassword.ItemsTest do
           [category: :login],
           [category: :login, title: "t", files: []]
         ] do
-      assert_raise ArgumentError, fn -> Items.create(client, "v1", attrs) end
+      attrs = [notes: "s3cret"] ++ attrs
+      error = assert_raise ArgumentError, fn -> Items.create(client, "v1", attrs) end
+      refute Exception.message(error) =~ "s3cret"
     end
 
     refute_received {:invoke, _}

@@ -37,5 +37,21 @@ defmodule OnePassword.Codec do
   def time_to_wire(nil), do: nil
   def time_to_wire(%DateTime{} = time), do: DateTime.to_iso8601(time)
 
+  @doc """
+  Checks keys and fills in defaults, like `Keyword.validate!/2`.
+
+  That function prints every value when a key is wrong. This one prints only
+  keys, because the values can be secrets.
+  """
+  def validate_attrs!(attrs, allowed) do
+    defaults = Enum.filter(allowed, &is_tuple/1)
+    names = Enum.map(allowed, fn name -> if is_tuple(name), do: elem(name, 0), else: name end)
+
+    case Keyword.keys(attrs) -- names do
+      [] -> Keyword.merge(defaults, attrs)
+      keys -> raise ArgumentError, "unknown or repeated keys: #{inspect(keys)}"
+    end
+  end
+
   def drop_nils(map), do: Map.reject(map, fn {_key, value} -> is_nil(value) end)
 end

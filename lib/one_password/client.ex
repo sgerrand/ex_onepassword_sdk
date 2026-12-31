@@ -4,7 +4,7 @@ defmodule OnePassword.Client do
   # core is single threaded.
   use GenServer
 
-  alias OnePassword.{Core, Error}
+  alias OnePassword.{Codec, Core, Error}
 
   # A little longer than the 60 second limit inside the NIF.
   @default_timeout 65_000
@@ -17,7 +17,7 @@ defmodule OnePassword.Client do
 
     opts =
       opts
-      |> Keyword.validate!([:auth, integration: {"Unknown", "Unknown"}, core: Core.Wasm])
+      |> Codec.validate_attrs!([:auth, integration: {"Unknown", "Unknown"}, core: Core.Wasm])
       |> Keyword.update(:auth, nil, &hide_token/1)
 
     GenServer.start_link(__MODULE__, opts, server_opts)

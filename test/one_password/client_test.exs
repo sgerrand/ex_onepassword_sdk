@@ -101,6 +101,16 @@ defmodule OnePassword.ClientTest do
     refute Exception.format_exit(reason) =~ "s3cret-note"
   end
 
+  test "a mistyped option does not print the token" do
+    error =
+      assert_raise ArgumentError, fn ->
+        OnePassword.start_link(auth: {:service_account, "s3cret-token"}, integratoin: {"a", "1"})
+      end
+
+    assert Exception.message(error) =~ "integratoin"
+    refute Exception.message(error) =~ "s3cret-token"
+  end
+
   test "rejects unknown options" do
     assert_raise ArgumentError, fn -> Secrets.resolve(start(), "op://v/i/ok", timout: 1) end
   end
