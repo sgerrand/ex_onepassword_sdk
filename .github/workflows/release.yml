@@ -1,8 +1,8 @@
 name: Release
 
 # Keeps a release pull request open. When it is merged, tags the release and makes
-# a draft on GitHub. Then builds the Rust library for each target, adds the files
-# to the draft, makes it public, and publishes to Hex. See RELEASING.md.
+# a draft on GitHub. Then builds and runs the Rust library for each target, adds
+# the files to the draft, makes it public, and publishes to Hex. See RELEASING.md.
 #
 # Run it by hand to try the builds. That makes no release and publishes nothing.
 on:
@@ -64,6 +64,14 @@ jobs:
       - if: runner.os == 'macOS'
         run: rustup toolchain install 1.98 --profile minimal && rustup default 1.98
       - run: scripts/build_nif.sh ${{ matrix.target }}
+      # Linux libraries are checked in Docker, which has its own Elixir.
+      - if: runner.os == 'macOS'
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+      - name: Check that the library works
+        run: scripts/check_nif.sh ${{ matrix.target }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}

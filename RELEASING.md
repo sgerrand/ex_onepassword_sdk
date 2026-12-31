@@ -22,14 +22,16 @@
 1. Merge the release pull request. It holds the new version and the changelog.
    The Release workflow then:
    - tags the release and makes a draft on GitHub, which only maintainers can see
-   - builds the Rust code for each target and adds the files to the draft
+   - builds the Rust code for each target, and runs each library on that kind of
+     machine
+   - adds the files to the draft
    - makes the release public, which locks it
    - stops and waits for your approval
 2. Run the live tests on the release, as the README shows.
 3. Approve the Publish job. It downloads the files, records their checksums,
    checks the package, and publishes it to Hex.
 
-If a build fails, the release stays a draft and nothing is published. Re-run the
+If a build or its check fails, the release stays a draft and nothing is published. Re-run the
 failed jobs. If the code needs a fix, delete the draft and release a new version,
 because the tag already exists.
 
@@ -38,7 +40,7 @@ by hand and give it the tag.
 
 ## Try the builds first
 
-To check that every library still builds, run the Release workflow by hand:
+To check that every library still builds and works, run the Release workflow by hand:
 
 ```sh
 gh workflow run release.yml
