@@ -24,8 +24,16 @@ defmodule OnePassword.Client do
   end
 
   def request(client, method, params, opts) do
-    timeout = Keyword.get(opts, :timeout, @default_timeout)
-    GenServer.call(client, {:request, method, params}, timeout)
+    [timeout: timeout] = Keyword.validate!(opts, timeout: @default_timeout)
+
+    # If the call times out, the exit message prints the request. Params can hold
+    # secrets, and a function prints as `#Function<...>`.
+    GenServer.call(client, {:request, method, fn -> params end}, timeout)
+  end
+
+  @doc "Same as `request/4`, for methods with no useful reply."
+  def command(client, method, params, opts) do
+    with {:ok, _} <- request(client, method, params, opts), do: :ok
   end
 
   @impl true
@@ -46,7 +54,7 @@ defmodule OnePassword.Client do
 
   @impl true
   def handle_call({:request, method, params}, _from, state) do
-    {:reply, Core.request(state.module, state.core, state.client_id, method, params), state}
+    {:reply, Core.request(state.module, state.core, state.client_id, method, params.()), state}
   end
 
   @impl true
@@ -54,18 +62,12 @@ defmodule OnePassword.Client do
     state.module.release_client(state.core, JSON.encode!(state.client_id))
   end
 
-  # Keep requests and replies out of crash reports and :sys output.
+  # Keep replies out of :sys output.
   @impl true
   def format_status(status) do
     Map.new(status, fn
-      {:message, {:"$gen_call", from, {:request, method, _params}}} ->
-        {:message, {:"$gen_call", from, {:request, method, :redacted}}}
-
-      {:log, _log} ->
-        {:log, []}
-
-      other ->
-        other
+      {:log, _log} -> {:log, []}
+      other -> other
     end)
   end
 

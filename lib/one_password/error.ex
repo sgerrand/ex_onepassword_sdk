@@ -21,16 +21,25 @@ defmodule OnePassword.Error do
     "ServiceAccountTokenParsing" => :invalid_token
   }
 
-  @reference_types %{
+  @variants %{
+    # Reasons that one part of a batch failed.
     "parsing" => {:invalid_reference, "the secret reference is not valid"},
     "fieldNotFound" => {:field_not_found, "no field matched the secret reference"},
     "vaultNotFound" => {:vault_not_found, "no vault matched the secret reference"},
     "tooManyVaults" => {:too_many_vaults, "more than one vault matched the secret reference"},
-    "itemNotFound" => {:item_not_found, "no item matched the secret reference"},
+    "itemNotFound" => {:item_not_found, "no item matched"},
     "tooManyItems" => {:too_many_items, "more than one item matched the secret reference"},
     "tooManyMatchingFields" =>
       {:too_many_fields, "more than one field matched the secret reference"},
-    "noMatchingSections" => {:section_not_found, "no section matched the secret reference"}
+    "noMatchingSections" => {:section_not_found, "no section matched the secret reference"},
+    "itemValidationError" => {:invalid_item, "the item is not valid"},
+    "itemStatusPermissionError" =>
+      {:permission_denied, "you do not have permission to change this item"},
+    "itemStatusIncorrectItemVersion" =>
+      {:version_conflict, "the item has changed since you read it"},
+    "itemStatusFileNotFound" => {:file_not_found, "a file in the item does not exist"},
+    "itemStatusTooBig" => {:item_too_big, "the item is too big"},
+    "internal" => {:internal, "1Password had an internal error"}
   }
 
   @doc false
@@ -45,9 +54,9 @@ defmodule OnePassword.Error do
   end
 
   @doc false
-  def from_reference(%{"type" => name} = error) do
+  def from_variant(%{"type" => name} = error) do
     {type, default} =
-      Map.get(@reference_types, name, {:other, "could not resolve the secret reference: #{name}"})
+      Map.get(@variants, name, {:other, "1Password returned the error #{name}"})
 
     message = if is_binary(error["message"]), do: error["message"], else: default
     %__MODULE__{type: type, name: name, message: message}

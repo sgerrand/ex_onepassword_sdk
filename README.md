@@ -4,8 +4,8 @@ An unofficial [1Password](https://1password.com) client for Elixir. It runs the
 same core that 1Password uses in its own SDKs, so secrets are decrypted on your
 machine.
 
-This is early work. Today it can read secrets, check secret references and make
-passwords. You sign in with a
+This is early work. Today it can read secrets, manage items and vaults, check
+secret references and make passwords. It cannot add or read files yet. You sign in with a
 [service account](https://developer.1password.com/docs/service-accounts/).
 
 ## Install
@@ -43,6 +43,16 @@ git lfs pull
 {:ok, password} = OnePassword.Secrets.resolve(client, "op://vault/item/field")
 ```
 
+Work with vaults and items:
+
+```elixir
+{:ok, vaults} = OnePassword.Vaults.list(client)
+{:ok, items} = OnePassword.Items.list(client, vault_id)
+
+{:ok, item} = OnePassword.Items.get(client, vault_id, item_id)
+{:ok, item} = OnePassword.Items.update(client, %{item | title: "New title"})
+```
+
 These need no account:
 
 ```elixir
@@ -63,4 +73,12 @@ can only read a test vault:
 export OP_SERVICE_ACCOUNT_TOKEN=...
 export OP_TEST_SECRET_REF=op://vault/item/field
 mix test --only live
+```
+
+One more live test creates items in a vault and then deletes them. It needs a
+service account that can write to that vault:
+
+```sh
+export OP_TEST_VAULT_ID=...
+mix test --only live_write
 ```

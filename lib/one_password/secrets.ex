@@ -106,7 +106,7 @@ defmodule OnePassword.Secrets do
     end
   end
 
-  defp result(%{"error" => %{} = error}), do: {:error, Error.from_reference(error)}
+  defp result(%{"error" => %{} = error}), do: {:error, Error.from_variant(error)}
 
   defp result(%{"content" => %{} = content}) do
     {:ok,

@@ -4,15 +4,7 @@ defmodule OnePassword.ClientTest do
   alias OnePassword.{Error, ResolvedReference, Secrets, StubCore}
 
   defp start(opts \\ []) do
-    me = self() |> :erlang.pid_to_list() |> to_string()
-
-    defaults = [
-      auth: {:service_account, "s3cret-token"},
-      integration: {me, "1.2.3"},
-      core: StubCore
-    ]
-
-    start_supervised!({OnePassword, Keyword.merge(defaults, opts)})
+    start_supervised!({OnePassword, Keyword.merge(StubCore.client_opts(), opts)})
   end
 
   test "signs in with the token and SDK details" do
@@ -90,6 +82,27 @@ defmodule OnePassword.ClientTest do
     client = start()
     refute inspect(:sys.get_state(client), limit: :infinity) =~ "s3cret-token"
     refute inspect(:sys.get_status(client), limit: :infinity) =~ "s3cret-token"
+  end
+
+  test "a timeout does not print the request" do
+    client = start()
+
+    reason =
+      catch_exit(
+        OnePassword.Items.create(
+          client,
+          "v1",
+          [category: :login, title: "t", notes: "s3cret-note"],
+          timeout: 10
+        )
+      )
+
+    assert {:timeout, _call} = reason
+    refute Exception.format_exit(reason) =~ "s3cret-note"
+  end
+
+  test "rejects unknown options" do
+    assert_raise ArgumentError, fn -> Secrets.resolve(start(), "op://v/i/ok", timout: 1) end
   end
 
   test "rejects missing or empty auth" do

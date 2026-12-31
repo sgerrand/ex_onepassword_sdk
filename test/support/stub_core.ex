@@ -4,6 +4,14 @@ defmodule OnePassword.StubCore do
   # The test process is found through the integration name.
   @behaviour OnePassword.Core
 
+  alias OnePassword.Fixtures
+
+  @doc "Options that connect a client to this stub and to the calling test."
+  def client_opts do
+    me = self() |> :erlang.pid_to_list() |> to_string()
+    [auth: {:service_account, "s3cret-token"}, integration: {me, "1.2.3"}, core: __MODULE__]
+  end
+
   @impl true
   def new, do: Agent.start_link(fn -> nil end)
 
@@ -50,4 +58,47 @@ defmodule OnePassword.StubCore do
        }
      })}
   end
+
+  defp reply(%{"name" => "ItemsList"}), do: ok([Fixtures.overview()])
+  defp reply(%{"name" => "ItemsGet"}), do: ok(Fixtures.item())
+  # Echoes the item, to show that nothing is lost on the way through.
+  defp reply(%{"name" => "ItemsPut", "parameters" => %{"item" => item}}), do: ok(item)
+
+  defp reply(%{"name" => name}) when name in ["ItemsGetAll", "ItemsCreateAll"] do
+    ok(%{
+      individualResponses: [
+        %{content: Fixtures.item()},
+        %{error: %{type: "itemNotFound"}},
+        %{error: %{type: "itemValidationError", message: "no title"}}
+      ]
+    })
+  end
+
+  defp reply(%{"name" => "ItemsDeleteAll"}) do
+    ok(%{
+      individualResponses: %{
+        "i1" => %{content: nil},
+        "i2" => %{content: %{}},
+        "i3" => %{error: %{type: "itemStatusPermissionError"}}
+      }
+    })
+  end
+
+  defp reply(%{"name" => "ItemsCreate"}) do
+    Process.sleep(200)
+    ok(Fixtures.item())
+  end
+
+  defp reply(%{"name" => name}) when name in ["ItemsDelete", "ItemsArchive"], do: {:ok, "null"}
+  defp reply(%{"name" => "VaultsList"}), do: ok([Fixtures.vault_overview()])
+
+  defp reply(%{"name" => "VaultsGet"}) do
+    access = [
+      %{vaultUuid: "v1", accessorType: "group", accessorUuid: "g1", permissions: 32 + 128}
+    ]
+
+    ok(Map.put(Fixtures.vault(), "access", access))
+  end
+
+  defp ok(value), do: {:ok, JSON.encode!(value)}
 end
