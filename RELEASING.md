@@ -14,19 +14,24 @@
      no approval.**
    - Add a secret called `HEX_API_KEY`. The key needs write access to the Hex API.
      Keep it here, not in the repo secrets, so that no other job can read it.
+4. Turn on release immutability in the repo settings. GitHub then locks each
+   release when it becomes public, so nobody can swap its files.
 
 ## Each release
 
 1. Merge the release pull request. It holds the new version and the changelog.
    The Release workflow then:
-   - tags the release
-   - builds the Rust code for each target and adds the files to the GitHub release
+   - tags the release and makes a draft on GitHub, which only maintainers can see
+   - builds the Rust code for each target and adds the files to the draft
+   - makes the release public, which locks it
    - stops and waits for your approval
 2. Run the live tests on the release, as the README shows.
 3. Approve the Publish job. It downloads the files, records their checksums,
    checks the package, and publishes it to Hex.
 
-If a build fails, nothing is published. Re-run the failed jobs.
+If a build fails, the release stays a draft and nothing is published. Re-run the
+failed jobs. If the code needs a fix, delete the draft and release a new version,
+because the tag already exists.
 
 If only publishing fails, re-run that job. You can also run the Publish workflow
 by hand and give it the tag.
@@ -49,5 +54,8 @@ The Hex package has a file with the checksum of each library. With that file, Mi
 downloads the library and checks it. A copy of this repo has no such file, so Mix
 builds the Rust code from source.
 
-Never replace files on a GitHub release after you publish to Hex. The checksums
-would no longer match, and installs would fail.
+The files on a public release must never change. The checksums would no longer
+match, and installs would fail. Release immutability makes sure of this.
+
+Do not delete a public release to try again. GitHub does not let you use its tag
+name a second time. Release a new version instead.
