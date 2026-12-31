@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/sgerrand/ex_onepassword_sdk/compare/v0.1.0...v0.1.1) (2026-12-31)
+
+
+### Continuous Integration
+
+* add libraries to a draft before making the release public ([b1600a3](https://github.com/sgerrand/ex_onepassword_sdk/commit/b1600a31fdc5f3bd1e6ea0410f7271efd4def434))
+
 ## 0.1.0 (2026-12-31)
 
 
