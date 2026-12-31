@@ -1,0 +1,21 @@
+[package]
+name = "onepassword_nif"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "onepassword_nif"
+crate-type = ["cdylib"]
+
+[dependencies]
+extism = { version = "1.42", default-features = false, features = ["http", "wasmtime-default-features"] }
+getrandom = "0.2"
+rustler = "0.38"
+
+[workspace]
+
+[profile.release]
+# Rust strips debug info by default. On macOS that left the library with a
+# misaligned string table, which the system loader refuses to open.
+strip = "none"
