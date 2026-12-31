@@ -9,7 +9,8 @@ under the MIT licence in this folder.
 - Source path: `internal/wasm/core.wasm`
 - SHA-256: `bab69a94b8a8efee608409d46d79a9a7d3ec5ac4a16985d6dd6104039ad2faae`
 
-To update it, copy the new file, change the details above, and run all tests,
-including the live ones.
+To update it, run `scripts/update_core.sh`, which also changes the details above.
+Then run all tests, including the live ones. The Update core workflow looks for a
+new release each week and opens a pull request.
 
 The file is stored with Git LFS.
