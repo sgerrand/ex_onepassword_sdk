@@ -9,28 +9,38 @@ Environments, look up groups, check secret references and make passwords. It
 cannot add or read files yet. You sign in with a
 [service account](https://developer.1password.com/docs/service-accounts/).
 
+1Password does not make or support this package.
+
 ## Install
 
-The package is not on Hex yet. Use it from a local folder:
+Add it to your dependencies in `mix.exs`:
+
+<!-- x-release-please-start-version -->
 
 ```elixir
 def deps do
   [
-    {:onepassword, path: "../ex_onepassword_sdk"}
+    {:onepassword, "~> 0.1.0"}
   ]
 end
 ```
 
-You need Elixir 1.18 or later, [Rust](https://rustup.rs) and
-[Git LFS](https://git-lfs.com). The first build takes about a minute.
+<!-- x-release-please-end -->
 
-Git LFS holds the 1Password core, which is a large file. If you cloned this repo
-before you installed Git LFS, run:
+You need Elixir 1.18 or later, on one of these systems:
 
-```sh
-git lfs install
-git lfs pull
-```
+| System | Processors |
+|---|---|
+| macOS | Apple silicon, Intel |
+| Linux with glibc 2.31 or later, such as Debian 11 or Ubuntu 20.04 | ARM64, x86-64 |
+| Alpine Linux | ARM64, x86-64 |
+
+The package has a part written in Rust. Mix downloads a ready-made copy when it
+compiles, and checks that it is the right file.
+
+To build that part yourself, install [Rust](https://rustup.rs), add
+`{:rustler, "~> 0.38.0"}` to your dependencies, and set `ONEPASSWORD_BUILD=1`
+when you compile.
 
 ## Use
 
@@ -68,7 +78,20 @@ These need no account:
 {:ok, password} = OnePassword.Secrets.generate_password({:random, length: 32})
 ```
 
-## Test
+## Work on this package
+
+You need [Rust](https://rustup.rs) and [Git LFS](https://git-lfs.com). The first
+build takes about a minute.
+
+Git LFS holds the 1Password core, which is a large file. If you cloned this repo
+before you installed Git LFS, run:
+
+```sh
+git lfs install
+git lfs pull
+```
+
+Then run the tests:
 
 ```sh
 mix test
@@ -103,3 +126,13 @@ account that can create Environments:
 ```sh
 mix test --only live_environments
 ```
+
+To make a release, see
+[RELEASING.md](https://github.com/sgerrand/ex_onepassword_sdk/blob/main/RELEASING.md).
+
+## Licence
+
+BSD 2-Clause. See [LICENSE](LICENSE).
+
+The package includes 1Password's SDK core, which 1Password publishes under the
+[MIT licence](https://github.com/1Password/onepassword-sdk-go/blob/main/LICENSE).
