@@ -132,6 +132,22 @@ account that can create Environments:
 mix test --only live_environments
 ```
 
+The vault test creates a vault, changes it, and then deletes it. It needs a
+service account that can create vaults:
+
+```sh
+mix test --only live_vaults
+```
+
+The group test also creates and deletes a vault. It gives a group access to that
+vault, and then takes the access away. It does not change the group. People in
+the group may see the vault for a few seconds, so use a test group:
+
+```sh
+export OP_TEST_GROUP_ID=...
+mix test --only live_groups
+```
+
 To make a release, see
 [RELEASING.md](https://github.com/sgerrand/ex_onepassword_sdk/blob/main/RELEASING.md).
 
