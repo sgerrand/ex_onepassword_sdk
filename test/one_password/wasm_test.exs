@@ -30,7 +30,11 @@ defmodule OnePassword.WasmTest do
   test "works from many processes at once" do
     results =
       1..50
-      |> Task.async_stream(fn _ -> Secrets.generate_password() end, max_concurrency: 16)
+      # The first call compiles the core, which can take over 5 seconds on a small machine.
+      |> Task.async_stream(fn _ -> Secrets.generate_password() end,
+        max_concurrency: 16,
+        timeout: 60_000
+      )
       |> Enum.map(fn {:ok, {:ok, password}} -> password end)
 
     assert length(Enum.uniq(results)) == 50
