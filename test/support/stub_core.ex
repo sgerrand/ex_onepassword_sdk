@@ -101,5 +101,29 @@ defmodule OnePassword.StubCore do
     ok(Map.put(Fixtures.vault(), "access", access))
   end
 
+  defp reply(%{"name" => "GroupsGet", "parameters" => %{"group_params" => params}}) do
+    access = [
+      %{vaultUuid: "v1", accessorType: "group", accessorUuid: "g1", permissions: 32}
+    ]
+
+    if params["vaultPermissions"],
+      do: ok(Map.put(Fixtures.group(), "vaultAccess", access)),
+      else: ok(Fixtures.group())
+  end
+
+  defp reply(%{"name" => "EnvironmentsList"}), do: ok([Fixtures.environment()])
+  defp reply(%{"name" => "EnvironmentsGet"}), do: ok(Fixtures.environment())
+
+  defp reply(%{"name" => "EnvironmentsListSecrets", "parameters" => params}),
+    do: ok([Fixtures.environment_secret(params["reveal"])])
+
+  defp reply(%{"name" => "EnvironmentsGetSecret", "parameters" => params}),
+    do: ok(Fixtures.environment_secret(params["reveal"]))
+
+  defp reply(%{"name" => "EnvironmentsEditSecret"}), do: ok(Fixtures.environment_secret(false))
+
+  defp reply(%{"name" => name}) when name in ["EnvironmentsDelete", "EnvironmentsDeleteSecret"],
+    do: {:ok, "null"}
+
   defp ok(value), do: {:ok, JSON.encode!(value)}
 end

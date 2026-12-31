@@ -106,7 +106,8 @@ defmodule OnePassword.Vault do
     }
   end
 
-  defp access_from_wire(map) do
+  @doc false
+  def access_from_wire(map) do
     %{
       vault_id: map["vaultUuid"],
       accessor_type: accessor_type_from_wire(map["accessorType"]),

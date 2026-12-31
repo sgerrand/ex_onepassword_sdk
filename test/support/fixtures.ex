@@ -75,6 +75,31 @@ defmodule OnePassword.Fixtures do
     })
   end
 
+  def group do
+    %{
+      "id" => "g1",
+      "title" => "Ops",
+      "description" => "d",
+      "groupType" => "userDefined",
+      "state" => "active"
+    }
+  end
+
+  def environment do
+    %{
+      "id" => "e1",
+      "name" => "my-app",
+      "contentVersion" => 4,
+      "createdAt" => "2026-01-02T03:04:05Z",
+      "updatedAt" => "2026-01-02T03:04:05Z"
+    }
+  end
+
+  def environment_secret(revealed?) do
+    value = if revealed?, do: "s3cret-value", else: ""
+    %{"name" => "KEY", "value" => value, "concealed" => true}
+  end
+
   defp field(id, type, value, details \\ nil) do
     field = %{
       "id" => id,

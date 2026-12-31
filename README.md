@@ -4,8 +4,9 @@ An unofficial [1Password](https://1password.com) client for Elixir. It runs the
 same core that 1Password uses in its own SDKs, so secrets are decrypted on your
 machine.
 
-This is early work. Today it can read secrets, manage items and vaults, check
-secret references and make passwords. It cannot add or read files yet. You sign in with a
+This is early work. Today it can read secrets, manage items, vaults and
+Environments, look up groups, check secret references and make passwords. It
+cannot add or read files yet. You sign in with a
 [service account](https://developer.1password.com/docs/service-accounts/).
 
 ## Install
@@ -53,6 +54,13 @@ Work with vaults and items:
 {:ok, item} = OnePassword.Items.update(client, %{item | title: "New title"})
 ```
 
+Read all the secrets in a
+[1Password Environment](https://www.1password.dev/sdks/environments):
+
+```elixir
+{:ok, secrets} = OnePassword.Environments.list_secrets(client, "my-app", reveal: true)
+```
+
 These need no account:
 
 ```elixir
@@ -87,4 +95,11 @@ service account that can write to that vault:
 ```sh
 export OP_TEST_VAULT_ID=...
 mix test --only live_write
+```
+
+Another creates a 1Password Environment and then deletes it. It needs a service
+account that can create Environments:
+
+```sh
+mix test --only live_environments
 ```

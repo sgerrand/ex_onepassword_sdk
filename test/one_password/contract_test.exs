@@ -1,7 +1,18 @@
 defmodule OnePassword.ContractTest do
   use ExUnit.Case, async: true
 
-  alias OnePassword.{Client, ContractCore, Error, Fixtures, Items, Secrets, Vaults}
+  alias OnePassword.{
+    Client,
+    ContractCore,
+    Environments,
+    Error,
+    Fixtures,
+    Groups,
+    Items,
+    Secrets,
+    Vaults
+  }
+
   alias OnePassword.Item.{Field, Section, Website}
 
   setup_all do
@@ -80,5 +91,28 @@ defmodule OnePassword.ContractTest do
     assert_accepted(Vaults.grant_groups(client, "v", %{"g" => [:read_items]}))
     assert_accepted(Vaults.update_groups(client, "v", %{"g" => [:read_items]}))
     assert_accepted(Vaults.revoke_group(client, "v", "g"))
+  end
+
+  test "groups", %{client: client} do
+    assert_accepted(Groups.get(client, "g"))
+    assert_accepted(Groups.get(client, "g", vault_access: true))
+  end
+
+  test "environments", %{client: client} do
+    assert_accepted(Environments.list(client))
+    assert_accepted(Environments.get(client, "e"))
+    assert_accepted(Environments.create(client, "e"))
+    assert_accepted(Environments.rename(client, "e", "f"))
+    assert_accepted(Environments.delete(client, "e"))
+    assert_accepted(Environments.list_secrets(client, "e"))
+    assert_accepted(Environments.get_secret(client, "e", "K", reveal: true))
+    assert_accepted(Environments.create_secret(client, "e", name: "K"))
+
+    assert_accepted(
+      Environments.create_secret(client, "e", name: "K", value: "v", concealed: false)
+    )
+
+    assert_accepted(Environments.update_secret(client, "e", "K", value: "v"))
+    assert_accepted(Environments.delete_secret(client, "e", "K"))
   end
 end

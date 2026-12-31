@@ -1,2 +1,2 @@
 # Live tests need a real account. See the README for how to run them.
-ExUnit.start(exclude: [:live, :live_write])
+ExUnit.start(exclude: [:live, :live_write, :live_environments])
