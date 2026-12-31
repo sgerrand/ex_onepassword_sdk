@@ -54,6 +54,11 @@ when you compile.
 {:ok, password} = OnePassword.Secrets.resolve(client, "op://vault/item/field")
 ```
 
+The first use on a machine prepares the 1Password core. This takes about 1 second
+on a fast laptop, and about 5 seconds on a server with one CPU. The result is
+kept on disk, so later starts are quick. A new container starts without it, so
+start the client when your app boots, not during a user's request.
+
 Work with vaults and items:
 
 ```elixir
