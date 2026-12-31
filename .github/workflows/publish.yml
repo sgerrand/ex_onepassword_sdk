@@ -1,0 +1,73 @@
+name: Publish
+
+# Publishes a release to Hex. The Release workflow calls this once the release
+# has all its files. To try again after a failure, run it by hand with the tag.
+#
+# The "hex" environment holds HEX_API_KEY and asks for approval first.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release to publish, such as v0.1.0
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to publish, such as v0.1.0
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  hex:
+    name: Publish to Hex
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: hex
+    permissions:
+      contents: read
+    concurrency:
+      group: publish-${{ inputs.tag }}
+      cancel-in-progress: false
+    env:
+      TAG_NAME: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          lfs: true
+          persist-credentials: false
+      - name: Check that the tag matches the version in mix.exs
+        run: grep -qxF "  @version \"${TAG_NAME#v}\"" mix.exs
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+      - name: Download the libraries from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern "libonepassword_nif-$TAG_NAME-nif-*.tar.gz"
+          test "$(find dist -name '*.tar.gz' | wc -l)" -eq 6
+      - run: scripts/write_checksums.sh dist
+      - run: mix deps.get --check-locked
+      # With a checksum file, Mix downloads the library and checks it, as it will
+      # for people who install the package.
+      - name: Check that the downloaded library works
+        run: mix run -e '{:ok, _} = OnePassword.Secrets.generate_password()'
+      - name: Check what the package holds
+        run: |
+          mix hex.build --unpack --output "$RUNNER_TEMP/package"
+          cd "$RUNNER_TEMP/package"
+          test "$(grep -c sha256: checksum-Elixir.OnePassword.Core.Native.exs)" -eq 6
+          # A real WASM file, not a Git LFS pointer.
+          test "$(head -c 4 native/onepassword_nif/core/core.wasm | od -An -tx1 | tr -d ' ')" = 0061736d
+      - name: Publish the package and docs
+        env:
+          HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+        run: |
+          test -n "$HEX_API_KEY" || { echo "HEX_API_KEY is not set in the hex environment" >&2; exit 1; }
+          mix hex.publish --yes
