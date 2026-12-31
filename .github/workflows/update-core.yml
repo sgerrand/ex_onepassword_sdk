@@ -1,0 +1,87 @@
+name: Update core
+
+# Looks for a new release of 1Password's core once a week, and opens a pull
+# request with it. Nothing is merged or released without you. Can be run by hand.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-core
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          lfs: true
+          persist-credentials: false
+      - name: Look for a new core
+        id: core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versions=$(scripts/update_core.sh)
+          [ -n "$versions" ] || exit 0
+          read -r old new <<< "$versions"
+          # A closed pull request means "no" to that version, so do not ask again.
+          if [ "$(gh pr list --state all --head "core-$new" --json number --jq length)" -gt 0 ]; then
+            echo "There is already a pull request for $new."
+            exit 0
+          fi
+          { echo "old=$old"; echo "new=$new"; } >> "$GITHUB_OUTPUT"
+      # CI does not run on a pull request that the built-in token opens, so use the
+      # Release Mate app.
+      - name: Get a token
+        id: app
+        if: steps.core.outputs.new
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ secrets.RELEASE_MATE_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_MATE_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open a pull request
+        if: steps.core.outputs.new
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          OLD: ${{ steps.core.outputs.old }}
+          NEW: ${{ steps.core.outputs.new }}
+        run: |
+          title="fix: update the 1Password core to $NEW"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "core-$NEW"
+          git add native/onepassword_nif/core
+          git commit -m "$title"
+          gh auth setup-git
+          # Replaces a branch left by a run that stopped before the next step.
+          git push --force origin "core-$NEW"
+
+          cat > "$RUNNER_TEMP/body.md" <<EOF
+          :tipping_hand_person: These changes update 1Password's core from $OLD to $NEW.
+
+          CI checks that the new core loads and still accepts our requests. It cannot
+          sign in to 1Password, so before you merge:
+
+          - Read [what is new in $NEW](https://github.com/1Password/onepassword-sdk-go/releases/tag/v$NEW).
+          - Look for [changed types and calls](https://github.com/1Password/onepassword-sdk-go/compare/v$OLD...v$NEW).
+          - Run the live tests on this branch, as the README shows.
+
+          Merging this puts it in the next release. If you close it instead, this
+          version is not suggested again.
+          EOF
+          gh pr create --base main --head "core-$NEW" --title "$title" --body-file "$RUNNER_TEMP/body.md"

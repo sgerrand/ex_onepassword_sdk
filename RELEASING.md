@@ -50,6 +50,21 @@ This makes no release and publishes nothing. It is worth doing after a change to
 the Rust code or the build script, because a release is tagged before its
 libraries are built.
 
+## Updates to 1Password's core
+
+The Update core workflow looks for a new release of 1Password's core each week,
+and opens a pull request with it. Run the live tests on that branch before you
+merge it, because CI cannot sign in to 1Password.
+
+To look for one now:
+
+```sh
+gh workflow run update-core.yml
+```
+
+GitHub turns off weekly runs after 60 days with no activity in the repo. You can
+turn them on again in the Actions tab.
+
 ## Checksums
 
 The Hex package has a file with the checksum of each library. With that file, Mix
