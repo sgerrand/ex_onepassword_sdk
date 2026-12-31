@@ -91,6 +91,17 @@ defmodule OnePassword.StubCore do
   end
 
   defp reply(%{"name" => name}) when name in ["ItemsDelete", "ItemsArchive"], do: {:ok, "null"}
+
+  defp reply(%{"name" => "ItemsFilesRead", "parameters" => %{"attr" => %{"id" => id}}}) do
+    case id do
+      "f1" -> ok(Base.encode64(<<0, 255, 1>>))
+      "d1" -> ok([0, 255, 1])
+      "bad-text" -> ok("s3cret%")
+      "bad-list" -> ok([256, "s3cret"])
+    end
+  end
+
+  defp reply(%{"name" => "ItemsFiles" <> _, "parameters" => %{"item" => item}}), do: ok(item)
   defp reply(%{"name" => "VaultsList"}), do: ok([Fixtures.vault_overview()])
 
   defp reply(%{"name" => "VaultsGet"}) do

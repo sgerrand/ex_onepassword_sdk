@@ -6,6 +6,7 @@ defmodule OnePassword.ContractTest do
     ContractCore,
     Environments,
     Error,
+    Files,
     Fixtures,
     Groups,
     Items,
@@ -73,6 +74,27 @@ defmodule OnePassword.ContractTest do
     assert_accepted(Items.archive(client, "v", "i"))
     assert_accepted(Items.delete(client, "v", "i"))
     assert_accepted(Items.delete_all(client, "v", ["i"]))
+  end
+
+  test "files", %{client: client} do
+    item = OnePassword.Item.from_wire(Fixtures.item())
+    document = [name: "a", content: <<0, 255>>]
+    file = document ++ [section_id: "s", field_id: "f"]
+
+    assert_accepted(Files.read(client, item, hd(item.files)))
+    assert_accepted(Files.read(client, item, item.document))
+    assert_accepted(Files.attach(client, item, file))
+    assert_accepted(Files.delete(client, item, hd(item.files)))
+    assert_accepted(Files.replace_document(client, item, document))
+
+    assert_accepted(
+      Items.create(client, "v",
+        category: :document,
+        title: "t",
+        document: document,
+        files: [file]
+      )
+    )
   end
 
   test "vaults", %{client: client} do

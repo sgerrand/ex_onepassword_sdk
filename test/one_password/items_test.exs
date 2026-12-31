@@ -79,7 +79,7 @@ defmodule OnePassword.ItemsTest do
           [title: "t"],
           [category: :nope, title: "t"],
           [category: :login],
-          [category: :login, title: "t", files: []]
+          [category: :login, title: "t", colour: "red"]
         ] do
       attrs = [notes: "s3cret"] ++ attrs
       error = assert_raise ArgumentError, fn -> Items.create(client, "v1", attrs) end

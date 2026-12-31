@@ -53,7 +53,25 @@ defmodule OnePassword.Items do
       )
 
   `:category` and `:title` are required. You can also set `:fields`, `:sections`,
-  `:notes`, `:tags` and `:websites`. Files are not supported yet.
+  `:notes`, `:tags` and `:websites`.
+
+  To add files, set `:files` to a list. Each entry takes the same values as
+  `OnePassword.Files.attach/4`. Its `:section_id` must match one of the `:sections`.
+
+      OnePassword.Items.create(client, vault_id,
+        category: :server,
+        title: "Web server",
+        sections: [%OnePassword.Item.Section{id: "certificates", title: "Certificates"}],
+        files: [[name: "ca.pem", content: pem, section_id: "certificates", field_id: "ca"]]
+      )
+
+  An item with the category `:document` has one main file. Set it with `:document`:
+
+      OnePassword.Items.create(client, vault_id,
+        category: :document,
+        title: "Plan",
+        document: [name: "plan.pdf", content: pdf]
+      )
   """
   @spec create(OnePassword.client(), String.t(), keyword(), keyword()) :: result()
   def create(client, vault_id, attrs, opts \\ []) do
@@ -132,7 +150,9 @@ defmodule OnePassword.Items do
         :category,
         :title,
         :notes,
+        :document,
         fields: [],
+        files: [],
         sections: [],
         tags: [],
         websites: []
@@ -143,6 +163,8 @@ defmodule OnePassword.Items do
       category: Item.category_to_wire(attrs[:category]),
       title: attrs[:title] || raise(ArgumentError, "an item needs a :title"),
       notes: attrs[:notes],
+      document: attrs[:document] && Item.File.document_params(attrs[:document]),
+      files: Enum.map(attrs[:files], &Item.File.create_params/1),
       fields: Enum.map(attrs[:fields], &Item.Field.to_wire/1),
       sections: Enum.map(attrs[:sections], &Item.Section.to_wire/1),
       tags: attrs[:tags],

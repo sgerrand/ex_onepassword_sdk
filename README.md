@@ -4,9 +4,9 @@ An unofficial [1Password](https://1password.com) client for Elixir. It runs the
 same core that 1Password uses in its own SDKs, so secrets are decrypted on your
 machine.
 
-This is early work. Today it can read secrets, manage items, vaults and
-Environments, look up groups, check secret references and make passwords. It
-cannot add or read files yet. You sign in with a
+This is early work. Today it can read secrets, manage items, files, vaults and
+Environments, look up groups, check secret references and make passwords. You
+sign in with a
 [service account](https://developer.1password.com/docs/service-accounts/).
 
 1Password does not make or support this package.
@@ -69,6 +69,20 @@ Work with vaults and items:
 {:ok, item} = OnePassword.Items.update(client, %{item | title: "New title"})
 ```
 
+Read a file in an item, or add one:
+
+```elixir
+{:ok, content} = OnePassword.Files.read(client, item, hd(item.files))
+
+{:ok, item} =
+  OnePassword.Files.attach(client, item,
+    name: "ca.pem",
+    content: File.read!("ca.pem"),
+    section_id: "certificates",
+    field_id: "ca"
+  )
+```
+
 Read all the secrets in a
 [1Password Environment](https://www.1password.dev/sdks/environments):
 
@@ -117,12 +131,13 @@ export OP_TEST_SECRET_REF=op://vault/item/field
 mix test --only live
 ```
 
-One more live test creates items in a vault and then deletes them. It needs a
-service account that can write to that vault:
+Two more live tests create items in a vault and then delete them. The second one
+adds files to them. They need a service account that can write to that vault:
 
 ```sh
 export OP_TEST_VAULT_ID=...
 mix test --only live_write
+mix test --only live_files
 ```
 
 Another creates a 1Password Environment and then deletes it. It needs a service
