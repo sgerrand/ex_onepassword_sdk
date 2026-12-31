@@ -26,3 +26,7 @@ onepassword-*.tar
 # Rust build output and the compiled NIF.
 /native/*/target/
 /priv/native/
+
+# Made at release time. See RELEASING.md.
+/checksum-*.exs
+/dist/

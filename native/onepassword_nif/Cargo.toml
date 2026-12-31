@@ -20,6 +20,5 @@ ureq = "3.6"
 [workspace]
 
 [profile.release]
-# Rust strips debug info by default. On macOS that left the library with a
-# misaligned string table, which the system loader refuses to open.
+# build.rs does this in the linker instead, and says why.
 strip = "none"

@@ -14,9 +14,15 @@ defmodule OnePassword.ClientTest do
     assert %{
              "serviceAccountToken" => "s3cret-token",
              "programmingLanguage" => "Elixir",
-             "sdkVersion" => "0010001",
              "integrationVersion" => "1.2.3"
            } = config
+
+    # Two digits each for minor and patch, then the build number.
+    version = Version.parse!(Mix.Project.config()[:version])
+    expected = [version.major, version.minor, version.patch]
+
+    assert config["sdkVersion"] ==
+             expected |> then(&:io_lib.format("~b~2..0b~2..0b01", &1)) |> to_string()
   end
 
   test "accepts a function that returns the token" do
