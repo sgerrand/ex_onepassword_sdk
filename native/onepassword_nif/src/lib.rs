@@ -3,6 +3,8 @@
 //! The core takes JSON and returns JSON. This crate only moves bytes: all
 //! knowledge of the messages lives in Elixir.
 
+mod http;
+
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -23,8 +25,8 @@ const _: () = assert!(
     "core.wasm is not a WASM file. Install Git LFS, then run: git lfs pull"
 );
 
-/// The only hosts the core may contact.
-const ALLOWED_HOSTS: [&str; 3] = ["*.1password.com", "*.1password.ca", "*.1password.eu"];
+/// Functions here replace the ones built in to Extism.
+const EXTISM_NAMESPACE: &str = "extism:host/env";
 
 /// Limit for one call into the core, including its HTTP requests.
 const CALL_TIMEOUT: Duration = Duration::from_secs(60);
@@ -74,12 +76,26 @@ fn random_fill(
     Ok(())
 }
 
-fn compile() -> Result<CompiledPlugin, Error> {
-    let manifest = Manifest::new([Wasm::data(CORE_WASM)])
-        .with_allowed_hosts(ALLOWED_HOSTS.iter().map(|host| host.to_string()))
-        .with_timeout(CALL_TIMEOUT);
+fn compile(wasm: &[u8]) -> Result<CompiledPlugin, Error> {
+    let manifest = Manifest::new([Wasm::data(wasm)]).with_timeout(CALL_TIMEOUT);
 
     PluginBuilder::new(manifest)
+        .with_function_in_namespace(
+            EXTISM_NAMESPACE,
+            "http_request",
+            [ValType::I64, ValType::I64],
+            [ValType::I64],
+            UserData::new(()),
+            http::http_request,
+        )
+        .with_function_in_namespace(
+            EXTISM_NAMESPACE,
+            "http_status_code",
+            [],
+            [ValType::I32],
+            UserData::new(()),
+            http::http_status_code,
+        )
         .with_function_in_namespace(
             "op-extism-core",
             "random_fill_imported",
@@ -119,7 +135,7 @@ fn compile() -> Result<CompiledPlugin, Error> {
 fn compiled() -> Result<&'static CompiledPlugin, String> {
     static COMPILED: OnceLock<Result<CompiledPlugin, String>> = OnceLock::new();
     COMPILED
-        .get_or_init(|| compile().map_err(|e| e.to_string()))
+        .get_or_init(|| compile(CORE_WASM).map_err(|e| e.to_string()))
         .as_ref()
         .map_err(Clone::clone)
 }
@@ -143,3 +159,31 @@ fn call(core: ResourceArc<Core>, function: String, input: String) -> Result<Stri
 }
 
 rustler::init!("Elixir.OnePassword.Core.Native");
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A guest that passes its input straight to `http_request`.
+    const GUEST: &str = r#"(module
+        (import "extism:host/env" "input_offset" (func $input (result i64)))
+        (import "extism:host/env" "http_request" (func $http (param i64 i64) (result i64)))
+        (func (export "run") (result i32)
+            (drop (call $http (call $input) (i64.const 0)))
+            (i32.const 0)))"#;
+
+    #[test]
+    fn guests_use_our_http_function() {
+        let compiled = compile(GUEST.as_bytes()).unwrap();
+        let mut plugin = Plugin::new_from_compiled(&compiled).unwrap();
+        let error = plugin
+            .call::<&str, String>("run", r#"{"url":"https://example.com/"}"#)
+            .unwrap_err();
+        let message = format!("{error:?}");
+        // This text comes from src/http.rs. Extism words it differently.
+        assert!(
+            message.contains("HTTP requests to example.com are not allowed"),
+            "{message}"
+        );
+    }
+}

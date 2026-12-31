@@ -66,6 +66,12 @@ These need no account:
 mix test
 ```
 
+The Rust code has its own tests:
+
+```sh
+cd native/onepassword_nif && cargo test
+```
+
 The live tests read one secret from a real account. Use a service account that
 can only read a test vault:
 

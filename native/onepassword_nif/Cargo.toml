@@ -9,9 +9,13 @@ name = "onepassword_nif"
 crate-type = ["cdylib"]
 
 [dependencies]
-extism = { version = "1.42", default-features = false, features = ["http", "wasmtime-default-features"] }
+# The "http" feature is off on purpose: src/http.rs does that job.
+extism = { version = "1.42", default-features = false, features = ["wasmtime-default-features"] }
+extism-manifest = "1.42"
 getrandom = "0.2"
 rustler = "0.38"
+serde_json = "1"
+ureq = "3.6"
 
 [workspace]
 
