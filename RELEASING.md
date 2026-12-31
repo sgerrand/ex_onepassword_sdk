@@ -31,6 +31,18 @@ If a build fails, nothing is published. Re-run the failed jobs.
 If only publishing fails, re-run that job. You can also run the Publish workflow
 by hand and give it the tag.
 
+## Try the builds first
+
+To check that every library still builds, run the Release workflow by hand:
+
+```sh
+gh workflow run release.yml
+```
+
+This makes no release and publishes nothing. It is worth doing after a change to
+the Rust code or the build script, because a release is tagged before its
+libraries are built.
+
 ## Checksums
 
 The Hex package has a file with the checksum of each library. With that file, Mix
