@@ -63,8 +63,8 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
 
-  workflows:
-    name: Workflows
+  lint-github-actions:
+    name: Lint GitHub Actions
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
