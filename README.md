@@ -20,7 +20,7 @@ Add it to your dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:onepassword, "~> 0.1.2"}
+    {:onepassword, "~> 0.1.3"}
   ]
 end
 ```

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.3](https://github.com/sgerrand/ex_onepassword_sdk/compare/v0.1.2...v0.1.3) (2027-01-02)
+
+
+### Features
+
+* share items through a link ([5e77e7b](https://github.com/sgerrand/ex_onepassword_sdk/commit/5e77e7b1ae571ba3e2ed7cfd430ffd9174d00103))
+
+
+### Bug Fixes
+
+* load the core when its cache folder cannot be made ([2b412ad](https://github.com/sgerrand/ex_onepassword_sdk/commit/2b412ad3ebc233ea62b8fb87e2b6522ecb7ed4ca))
+
 ## [0.1.2](https://github.com/sgerrand/ex_onepassword_sdk/compare/v0.1.1...v0.1.2) (2027-01-01)
 
 
