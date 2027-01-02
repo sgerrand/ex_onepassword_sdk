@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/sgerrand/ex_onepassword_sdk/compare/v0.1.3...v0.1.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* start faster on Alpine Linux with many CPUs ([0677312](https://github.com/sgerrand/ex_onepassword_sdk/commit/067731218943fbe98345a3ad2dd03a7f8945cac2))
+
 ## [0.1.3](https://github.com/sgerrand/ex_onepassword_sdk/compare/v0.1.2...v0.1.3) (2027-01-02)
 
 

@@ -1,7 +1,7 @@
 defmodule OnePassword.MixProject do
   use Mix.Project
 
-  @version "0.1.3"
+  @version "0.1.4"
   @source_url "https://github.com/sgerrand/ex_onepassword_sdk"
 
   def project do
