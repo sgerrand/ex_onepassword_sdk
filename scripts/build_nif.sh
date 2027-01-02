@@ -63,5 +63,7 @@ esac
 # Erlang wants ".so" on macOS too.
 name=libonepassword_nif-v$version-nif-$nif-$target.so
 cp "$build/$target/release/$built" "$build/$name"
-tar -czf "$out/$name.tar.gz" -C "$build" "$name"
+# On a Mac, tar adds a file of Mac metadata and can store the library in a format
+# that Erlang cannot unpack. These settings stop both. GNU tar accepts them too.
+COPYFILE_DISABLE=1 tar --format=ustar -czf "$out/$name.tar.gz" -C "$build" "$name"
 echo "$out/$name.tar.gz"
