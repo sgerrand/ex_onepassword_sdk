@@ -139,11 +139,28 @@ fn builder(wasm: &[u8]) -> PluginBuilder<'_> {
         )
 }
 
+/// On Alpine Linux, threads wait for each other to get memory. With many threads,
+/// compiling takes longer than with a few: 7 seconds with 14, and 2.5 with 4.
+fn limit_threads() {
+    const MOST_THREADS: usize = 4;
+
+    if cfg!(target_env = "musl") {
+        let cpus = std::thread::available_parallelism().map_or(1, |n| n.get());
+        // This only fails if the threads have started already. That does no harm.
+        let _ = rayon::ThreadPoolBuilder::new()
+            .num_threads(cpus.min(MOST_THREADS))
+            .build_global();
+    }
+}
+
 /// Compiling takes about a second, so do it once per VM and share the result.
 fn compiled() -> Result<&'static CompiledPlugin, String> {
     static COMPILED: OnceLock<Result<CompiledPlugin, String>> = OnceLock::new();
     COMPILED
-        .get_or_init(|| compile(CORE_WASM).map_err(|e| e.to_string()))
+        .get_or_init(|| {
+            limit_threads();
+            compile(CORE_WASM).map_err(|e| e.to_string())
+        })
         .as_ref()
         .map_err(Clone::clone)
 }

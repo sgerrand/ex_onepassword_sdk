@@ -13,6 +13,8 @@ crate-type = ["cdylib"]
 extism = { version = "1.42", default-features = false, features = ["wasmtime-default-features"] }
 extism-manifest = "1.42"
 getrandom = "0.2"
+# Extism compiles the core with this. We use it to limit the threads.
+rayon = "1"
 rustler = "0.38"
 serde_json = "1"
 ureq = "3.6"
