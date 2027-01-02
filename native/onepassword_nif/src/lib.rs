@@ -76,7 +76,16 @@ fn random_fill(
     Ok(())
 }
 
+/// Extism keeps the compiled code in the user's cache folder, and fails if it
+/// cannot make that folder. Some containers have a read-only disk or a user with
+/// no home, so try again without the cache.
 fn compile(wasm: &[u8]) -> Result<CompiledPlugin, Error> {
+    builder(wasm)
+        .compile()
+        .or_else(|_| builder(wasm).with_cache_disabled().compile())
+}
+
+fn builder(wasm: &[u8]) -> PluginBuilder<'_> {
     let manifest = Manifest::new([Wasm::data(wasm)]).with_timeout(CALL_TIMEOUT);
 
     PluginBuilder::new(manifest)
@@ -128,7 +137,6 @@ fn compile(wasm: &[u8]) -> Result<CompiledPlugin, Error> {
             UserData::new(()),
             utc_offset_seconds,
         )
-        .compile()
 }
 
 /// Compiling takes about a second, so do it once per VM and share the result.

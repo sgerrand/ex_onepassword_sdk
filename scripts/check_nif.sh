@@ -37,6 +37,10 @@ IO.puts("#{target} works on Elixir #{System.version()}, OTP #{System.otp_release
 EOF
 
 run="mix local.hex --force --if-missing && mix deps.get --only prod --check-locked && mix run check.exs $target"
+# The core must also load where its cache folder cannot be made, as in a container
+# with a read-only disk. Not even root can make a folder inside /dev/null.
+run="$run && echo 'Again, with no home folder:' && env -u XDG_CACHE_HOME -u EXTISM_CACHE_CONFIG \
+  HOME=/dev/null/none elixir -pa '_build/prod/lib/*/ebin' check.exs $target"
 
 in_docker() {
   # Copied inside the container, so that root owns no files outside it.
