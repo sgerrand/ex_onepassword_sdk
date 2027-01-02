@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.2](https://github.com/sgerrand/ex_onepassword_sdk/compare/v0.1.1...v0.1.2) (2027-01-01)
+
+
+### Features
+
+* read and change files in items ([34f685e](https://github.com/sgerrand/ex_onepassword_sdk/commit/34f685ebf09f62ae904f5082ec9844c868e3d05d))
+
+
+### Bug Fixes
+
+* follow redirects when downloading files ([a513011](https://github.com/sgerrand/ex_onepassword_sdk/commit/a513011d685f2b0ae16351b2e655921497260a4c))
+
 ## [0.1.1](https://github.com/sgerrand/ex_onepassword_sdk/compare/v0.1.0...v0.1.1) (2026-12-31)
 
 
