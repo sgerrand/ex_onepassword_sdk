@@ -5,8 +5,8 @@ same core that 1Password uses in its own SDKs, so secrets are decrypted on your
 machine.
 
 This is early work. Today it can read secrets, manage items, files, vaults and
-Environments, look up groups, check secret references and make passwords. You
-sign in with a
+Environments, share items, look up groups, check secret references and make
+passwords. You sign in with a
 [service account](https://developer.1password.com/docs/service-accounts/).
 
 1Password does not make or support this package.
@@ -83,6 +83,21 @@ Read a file in an item, or add one:
   )
 ```
 
+Share an item through a link:
+
+```elixir
+{:ok, link} =
+  OnePassword.Shares.create(client, item,
+    recipients: ["sam@example.com"],
+    expires_after: :one_day
+  )
+```
+
+A service account needs the "Share items" permission. Even with it, 1Password may
+refuse with "you do not have the right permissions to perform this action: sharing
+an item". [Others have seen this too](https://www.1password.community/developers-76/newly-created-service-accounts-get-403-on-item-share-older-service-account-with-the-same-permissions-still-works-26436).
+Sharing did work from a vault that the service account made itself.
+
 Read all the secrets in a
 [1Password Environment](https://www.1password.dev/sdks/environments):
 
@@ -145,6 +160,14 @@ account that can create Environments:
 
 ```sh
 mix test --only live_environments
+```
+
+The sharing test creates an item with made-up values and a link to it, and then
+deletes the item. The link is for an address that nobody can own, and lasts one
+hour. The service account must be allowed to share items from the vault:
+
+```sh
+mix test --only live_shares
 ```
 
 The vault test creates a vault, changes it, and then deletes it. It needs a

@@ -74,6 +74,7 @@ defmodule OnePassword.MixProject do
           OnePassword.Group,
           OnePassword.ItemOverview,
           OnePassword.ResolvedReference,
+          OnePassword.SharePolicy,
           OnePassword.Vault
         ]
       ]

@@ -56,6 +56,22 @@ defmodule OnePassword.Fixtures do
     |> Map.put("state", "archived")
   end
 
+  def share_policy do
+    %{
+      "maxExpiry" => "ThirtyDays",
+      "defaultExpiry" => "SevenDays",
+      "allowedTypes" => ["Authenticated", "Public"],
+      "allowedRecipientTypes" => ["Email", "Domain"],
+      "files" => %{
+        "allowed" => true,
+        "maxSize" => 1000,
+        "maxExpiry" => "OneDay",
+        "maxViews" => 3,
+        "allowedTypes" => ["Authenticated"]
+      }
+    }
+  end
+
   def vault do
     %{
       "id" => "v1",

@@ -11,6 +11,8 @@ defmodule OnePassword.ContractTest do
     Groups,
     Items,
     Secrets,
+    SharePolicy,
+    Shares,
     Vaults
   }
 
@@ -95,6 +97,33 @@ defmodule OnePassword.ContractTest do
         files: [file]
       )
     )
+  end
+
+  test "shares", %{client: client} do
+    item = OnePassword.Item.from_wire(Fixtures.item())
+    policy = SharePolicy.from_wire(Fixtures.share_policy())
+
+    assert_accepted(Shares.get_policy(client, item))
+    assert_accepted(Shares.validate_recipients(client, policy, ["a@example.com"]))
+    assert_accepted(Shares.create(client, item, recipients: :anyone, policy: policy))
+
+    # With named recipients, create/4 stops at the check before it, so build this one.
+    for recipient <- [email: "a@example.com", domain: "example.com"],
+        duration <- [:one_hour, :one_day, :seven_days, :fourteen_days, :thirty_days] do
+      share = %{
+        recipients: [Shares.recipient_to_wire(recipient)],
+        expireAfter: SharePolicy.duration_to_wire(duration),
+        oneTimeOnly: true
+      }
+
+      params = %{
+        item: Fixtures.item(),
+        policy: SharePolicy.to_wire(policy),
+        params: share
+      }
+
+      assert_accepted(Client.request(client, "ItemsSharesCreate", params, []))
+    end
   end
 
   test "vaults", %{client: client} do

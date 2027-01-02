@@ -102,6 +102,23 @@ defmodule OnePassword.StubCore do
   end
 
   defp reply(%{"name" => "ItemsFiles" <> _, "parameters" => %{"item" => item}}), do: ok(item)
+  defp reply(%{"name" => "ItemsSharesGetAccountPolicy"}), do: ok(Fixtures.share_policy())
+  defp reply(%{"name" => "ItemsSharesCreate"}), do: ok("https://share.test/s3cret")
+
+  defp reply(%{"name" => "ItemsSharesValidateRecipients", "parameters" => params}) do
+    if "refused" in params["recipients"] do
+      {:error, ~s({"name":"ItemShare","message":"not a valid recipient"})}
+    else
+      ok(
+        for recipient <- params["recipients"], recipient != "dropped" do
+          if recipient =~ "@",
+            do: %{type: "Email", parameters: %{email: recipient}},
+            else: %{type: "Domain", parameters: %{domain: recipient}}
+        end
+      )
+    end
+  end
+
   defp reply(%{"name" => "VaultsList"}), do: ok([Fixtures.vault_overview()])
 
   defp reply(%{"name" => "VaultsGet"}) do
